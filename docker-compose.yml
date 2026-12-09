@@ -1,7 +1,11 @@
+# Wersja obrazu = pełne SHA commita (tag z CI). Użycie / rollback:
+#   IMAGE_TAG=<sha> docker compose up -d
+# (lub wpisz IMAGE_TAG=<sha> do pliku .env obok docker-compose.yml)
+# Dostępne tagi na serwerze: docker image ls ghcr.io/poewer/mrwhitecv
 version: "3.9"
 services:
   nextjs-app:
-    image: ghcr.io/poewer/mrwhitecv:latest
+    image: ghcr.io/poewer/mrwhitecv:${IMAGE_TAG:?ustaw IMAGE_TAG na SHA commita}
     container_name: nextjs-container
     ports:
       - "40084:3000"

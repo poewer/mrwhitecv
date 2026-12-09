@@ -8,8 +8,8 @@ export default function ContactForm() {
   const { lang } = useLanguage();
   const t = translations[lang];
 
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error" | "ratelimit">("idle");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -26,7 +26,9 @@ export default function ContactForm() {
       });
       if (res.ok) {
         setStatus("success");
-        setForm({ name: "", email: "", message: "" });
+        setForm({ name: "", email: "", message: "", website: "" });
+      } else if (res.status === 429) {
+        setStatus("ratelimit");
       } else {
         setStatus("error");
       }
@@ -58,12 +60,28 @@ export default function ContactForm() {
           <p className="text-muted mb-10">{t.contactSubtitle}</p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Honeypot: ukryte przed ludźmi, boty je wypełniają */}
+            <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+              <label>
+                Website
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={handleChange}
+                />
+              </label>
+            </div>
+
             <div>
               <label className="block text-sm text-muted mb-1">{t.contactName}</label>
               <input
                 type="text"
                 name="name"
                 required
+                maxLength={100}
                 value={form.name}
                 onChange={handleChange}
                 placeholder={t.contactNamePlaceholder}
@@ -77,6 +95,7 @@ export default function ContactForm() {
                 type="email"
                 name="email"
                 required
+                maxLength={200}
                 value={form.email}
                 onChange={handleChange}
                 placeholder={t.contactEmailPlaceholder}
@@ -89,6 +108,7 @@ export default function ContactForm() {
               <textarea
                 name="message"
                 required
+                maxLength={5000}
                 rows={6}
                 value={form.message}
                 onChange={handleChange}
@@ -107,6 +127,9 @@ export default function ContactForm() {
 
             {status === "success" && (
               <p className="text-green-400 text-sm text-center">{t.contactSuccess}</p>
+            )}
+            {status === "ratelimit" && (
+              <p className="text-red-400 text-sm text-center">{t.contactRateLimit}</p>
             )}
             {status === "error" && (
               <p className="text-red-400 text-sm text-center">{t.contactError}</p>

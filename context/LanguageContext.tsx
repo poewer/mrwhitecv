@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 
 type Lang = "en" | "pl";
 
@@ -10,11 +11,20 @@ type LanguageContextType = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+export function LanguageProvider({
+  children,
+  initialLang,
+}: {
+  children: ReactNode;
+  initialLang: Lang;
+}) {
+  const router = useRouter();
+  const lang = initialLang;
 
   const toggleLanguage = () => {
-    setLang((prev) => (prev === "en" ? "pl" : "en"));
+    const next: Lang = lang === "en" ? "pl" : "en";
+    document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    router.push(`/${next}${window.location.hash}`);
   };
 
   return (

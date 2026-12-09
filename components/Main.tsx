@@ -46,14 +46,25 @@ export default function Main() {
 
         <p className="mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed text-body">{t.description}</p>
 
-        <a
-          href="#contact"
-          className="inline-block mt-8 sm:mt-10 px-6 sm:px-8 py-2 sm:py-3 border-2 border-accent text-accent rounded
-            text-base sm:text-lg font-medium transition-all duration-300
-            hover:bg-accent hover:text-s1 hover:scale-105 hover:shadow-lg"
-        >
-          {t.contact}
-        </a>
+        <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
+          <a
+            href="#contact"
+            className="inline-block px-6 sm:px-8 py-2 sm:py-3 border-2 border-accent text-accent rounded
+              text-base sm:text-lg font-medium transition-all duration-300
+              hover:bg-accent hover:text-s1 hover:scale-105 hover:shadow-lg"
+          >
+            {t.contact}
+          </a>
+          <a
+            href={`/${lang}_michal_bialek_cv.pdf`}
+            download
+            className="inline-block px-6 sm:px-8 py-2 sm:py-3 border-2 border-transparent bg-accent/10 text-accent rounded
+              text-base sm:text-lg font-medium transition-all duration-300
+              hover:bg-accent hover:text-s1 hover:scale-105 hover:shadow-lg"
+          >
+            {t.downloadCv}
+          </a>
+        </div>
       </div>
 
       <ScrollHint />

@@ -6,10 +6,11 @@ import { translations } from "@/utils/translations";
 import {
   SiJavascript, SiReact, SiNextdotjs, SiPython, SiNodedotjs, SiPostgresql,
   SiDocker, SiKubernetes, SiGit, SiGithub, SiRedis, SiElastic,
-  SiHtml5, SiSanic, SiFlask, SiRabbitmq, SiTypescript, SiCss3, SiGithubactions,
-  SiTemporal, SiOpenai, SiGooglegemini, SiClaude, SiGooglecloud, SiRancher,
+  SiHtml5, SiSanic, SiFlask, SiRabbitmq, SiTypescript, SiCss, SiGithubactions,
+  SiTemporal, SiGooglegemini, SiClaude, SiGooglecloud, SiRancher,
   SiArgo, SiGitlab, SiGrafana, SiPytest, SiPostman, SiScrapy
 } from "react-icons/si";
+import { RiOpenaiFill } from "react-icons/ri";
 import {
   LuStar, LuPlug, LuBoxes, LuNetwork, LuWind, LuRoute, LuBot, LuMessageSquareText,
   LuTags, LuDatabase, LuKeyRound, LuZap, LuFileText, LuTerminal
@@ -37,14 +38,14 @@ export default function Skills() {
       { name: "React", icon: <SiReact size={24} color="#61dafb" /> },
       { name: "TypeScript", icon: <SiTypescript size={24} color="#3178c6" /> },
       { name: "HTML", icon: <SiHtml5 size={24} color="#e34f26" /> },
-      { name: "CSS", icon: <SiCss3 size={24} color="#1572b6" /> },
+      { name: "CSS", icon: <SiCss size={24} color="#1572b6" /> },
     ],
     Integrations: [
       { name: "n8n", icon: <Image src="/n8n_icon.png" alt="n8n" width={24} height={24} /> },
       { name: "IBM App Connect Enterprise", icon: <LuNetwork size={24} className="text-muted" /> },
     ],
     LLMs: [
-      { name: "ChatGPT", icon: <SiOpenai size={24} color="currentColor" /> },
+      { name: "ChatGPT", icon: <RiOpenaiFill size={24} color="currentColor" /> },
       { name: "Gemini", icon: <SiGooglegemini size={24} color="#8e75b2" /> },
       { name: "Claude", icon: <SiClaude size={24} color="#d97757" /> },
       { name: "Mistral", icon: <LuWind size={24} className="text-muted" /> },
