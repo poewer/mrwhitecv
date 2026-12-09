@@ -6,6 +6,7 @@ export const translations = {
         subtitle: "",
         description: `I design AI agents and workflows, integrate language models with existing systems and build backends and APIs in Python. Currently I work on a platform that automates and scales business processes with AI.`,
         contact: "Contact me!",
+        downloadCv: "Download CV",
         scrollHint: "Scroll down",
         nav: {
             about: "About",
@@ -45,6 +46,7 @@ export const translations = {
         contactSending: "Sending...",
         contactSuccess: "Message sent! I'll get back to you soon.",
         contactError: "Something went wrong. Please try again or email me directly.",
+        contactRateLimit: "Too many messages. Please try again in a few minutes.",
 
 
         workExpTitle: "My Work Experiences",
@@ -243,6 +245,7 @@ export const translations = {
         subtitle: "",
         description: `Projektuję agentów i workflow AI, integruję modele językowe z istniejącymi systemami oraz tworzę backendy i API w Pythonie. Obecnie pracuję przy platformie, która z pomocą AI automatyzuje i skaluje procesy biznesowe.`,
         contact: "Skontaktuj się ze mną!",
+        downloadCv: "Pobierz CV",
         scrollHint: "Przewiń w dół",
         nav: {
             about: "O mnie",
@@ -282,6 +285,7 @@ export const translations = {
         contactSending: "Wysyłanie...",
         contactSuccess: "Wiadomość wysłana! Odezwę się wkrótce.",
         contactError: "Coś poszło nie tak. Spróbuj ponownie lub napisz bezpośrednio na email.",
+        contactRateLimit: "Zbyt wiele wiadomości. Spróbuj ponownie za kilka minut.",
 
         workExpTitle: "Moje Doświadczenia Zawodowe",
 

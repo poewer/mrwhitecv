@@ -1,37 +1,33 @@
-# Etap 1: Build aplikacji
-FROM node:18-alpine AS builder
-
-# Ustaw katalog roboczy
+# Etap 1: instalacja zależności
+FROM node:22-alpine AS deps
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Skopiuj package.json i package-lock.json
-COPY package*.json ./
-
-# Instalacja zależności
-RUN npm install --legacy-peer-deps
-
-# Skopiuj resztę kodu
+# Etap 2: build aplikacji Next.js (output: standalone)
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Zbuduj aplikację Next.js
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-# Etap 2: Serwowanie aplikacji
-FROM node:18-alpine AS runner
-
+# Etap 3: minimalny obraz uruchomieniowy
+FROM node:22-alpine AS runner
 WORKDIR /app
 
-# Kopiujemy tylko potrzebne pliki z buildu
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/node_modules ./node_modules
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
 
-# Zmienna środowiskowa (możesz dostosować)
-ENV NODE_ENV=production
+# Tylko standalone + statyczne zasoby + public, własność użytkownika node (bez roota)
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 
-# Uruchom aplikację
-CMD ["npm", "start"]
+USER node
 
-# Port wewnątrz kontenera
 EXPOSE 3000
+
+CMD ["node", "server.js"]

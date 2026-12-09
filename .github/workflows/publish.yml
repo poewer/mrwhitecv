@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,31 @@ permissions:
   packages: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
   build-and-push:
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
@@ -34,10 +59,11 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ env.REPO }}:latest
+          tags: ghcr.io/${{ env.REPO }}:${{ github.sha }}
 
   deploy:
     needs: build-and-push
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-production
@@ -72,12 +98,13 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" \
             "${SSH_USER}@${SSH_HOST}" \
-            "IMAGE=ghcr.io/${REPO}:latest CONTAINER_NAME=${CONTAINER_NAME} HOST_PORT=${HOST_PORT} ENV_FILE=${ENV_FILE} bash -s" <<'EOF'
+            "IMAGE_REPO=ghcr.io/${REPO} IMAGE_TAG=${{ github.sha }} CONTAINER_NAME=${CONTAINER_NAME} HOST_PORT=${HOST_PORT} ENV_FILE=${ENV_FILE} bash -s" <<'EOF'
           set -euo pipefail
 
           # Nie ruszamy działającego kontenera, jeśli brakuje pliku ze zmiennymi
           test -f "$ENV_FILE" || { echo "Brak $ENV_FILE na serwerze"; exit 1; }
 
+          IMAGE="$IMAGE_REPO:$IMAGE_TAG"
           docker pull "$IMAGE"
 
           docker stop "$CONTAINER_NAME" || true
@@ -89,6 +116,29 @@ jobs:
             --env-file "$ENV_FILE" \
             "$IMAGE"
 
+          # Healthcheck: kilka prób, inaczej job failuje (poprzednie obrazy zostają do rollbacku)
+          ok=0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -o /dev/null "http://localhost:$HOST_PORT"; then ok=1; break; fi
+            echo "Healthcheck próba $i nieudana, czekam..."
+            sleep 3
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "Healthcheck nie przeszedł"
+            docker logs --tail 50 "$CONTAINER_NAME" || true
+            exit 1
+          fi
+
+          # Sprzątanie: zostaw bieżący obraz i 2 poprzednie (najnowsze wg daty utworzenia), starsze usuń.
+          # Dotyczy wyłącznie obrazów $IMAGE_REPO.
+          docker image ls "$IMAGE_REPO" --format '{{.Tag}}' \
+            | awk -v cur="$IMAGE_TAG" '$0 != "<none>" && $0 != cur' \
+            | tail -n +3 \
+            | while read -r tag; do
+                docker rmi "$IMAGE_REPO:$tag" || true
+              done
+          # Osierocone warstwy (dangling) po usuniętych obrazach
           docker image prune -f
+
           docker ps --filter "name=$CONTAINER_NAME"
           EOF

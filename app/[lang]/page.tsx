@@ -6,6 +6,7 @@ import Skills from "@/components/Skills";
 import OpenSource from "@/components/OpenSource";
 import GitHubActivity from "@/components/GitHubActivity";
 import Education from "@/components/Education";
+import ContactForm from "@/components/ContactForm";
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 
@@ -21,6 +22,7 @@ export default function Home() {
         <OpenSource />
         <Skills />
         <Education />
+        <ContactForm />
         <Footer />
       </div>
     </div>

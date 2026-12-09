@@ -5,7 +5,7 @@ import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/utils/translations";
 
-const EMAIL = "michal.bialek@opoczta.pl";
+const EMAIL = "kontakt@misterwhite.pl";
 
 export default function Footer() {
   const { lang } = useLanguage();
@@ -30,7 +30,7 @@ export default function Footer() {
 
   return (
     <footer
-      id="contact"
+      id="footer"
       className="w-full flex flex-col items-center text-center bg-s2 text-ink relative border-t border-line overflow-hidden"
     >
       {/* Kontakt */}

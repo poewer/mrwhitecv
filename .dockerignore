@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.github
+.idea
+achievements
+ACHIEVEMENTS_LOG.md
+README.md
+*.md
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose.yml
+npm-debug.log*
